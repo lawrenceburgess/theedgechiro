@@ -288,17 +288,17 @@ html, body {
   z-index: 2;
 }
 
-/* Once a pin is fully scrolled past (self.progress >= 1, toggled by each
-   script's onUpdate), GSAP leaves its transform frozen at the pin's total
-   scroll distance rather than clearing it — which, depending on how that
-   distance compares to the actual height consumed by earlier content,
-   can leave the section's translated box still overlapping whatever
-   comes next instead of sitting flush below it. Hiding it outright once
-   finished sidesteps that regardless of the exact offset, without
-   touching layout (visibility, not display). */
-.pin-section.pin-done {
-  visibility: hidden;
-}
+/* Once a pin is nearly fully scrolled past, GSAP leaves its transform
+   frozen at the pin's total scroll distance rather than clearing it —
+   which, depending on how that distance compares to the actual height
+   consumed by earlier content, can leave the section's translated box
+   still overlapping whatever comes next instead of sitting flush below
+   it. Each pin script fades the section's opacity to 0 (setPinTailFade,
+   tied to scroll progress, not a CSS transition) over its last ~1.5%
+   of scroll so the stale overlap disappears as a smooth tail-end fade
+   rather than a visible pop; pointer-events is cleared the same way so
+   the faded section stops intercepting clicks once mostly transparent.
+   No CSS needed here — see the inline opacity/pointer-events it sets. */
 
 .pin-stage {
   position: relative;

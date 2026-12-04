@@ -91,6 +91,20 @@
     return 1 - (p - c) / (d - c);
   }
 
+  // Once a pin's own scroll range is almost fully used up, GSAP's post-pin
+  // transform can leave the section's box overlapping whatever comes next
+  // instead of cleanly scrolling away. Fading the section out just before
+  // that point hides the stale overlap without it visibly popping out of
+  // place (see main.js, where this same issue first showed up).
+  const PIN_TAIL_FADE_START = 0.985;
+  function setPinTailFade(section, progress) {
+    const t = progress <= PIN_TAIL_FADE_START
+      ? 1
+      : Math.max(0, 1 - (progress - PIN_TAIL_FADE_START) / (1 - PIN_TAIL_FADE_START));
+    section.style.opacity = String(t);
+    section.style.pointerEvents = t > 0.5 ? "" : "none";
+  }
+
   function renderAtProgress(p) {
     let target;
     if (p < P_INTRO_END) {
@@ -193,7 +207,7 @@
         renderAtProgress(self.progress);
         updateCopy(self.progress);
         pinSection.classList.toggle("pin-active", self.isActive);
-        pinSection.classList.toggle("pin-done", self.progress >= 0.999);
+        setPinTailFade(pinSection, self.progress);
       },
       onRefresh: (self) => { scrollTriggerInstance = self; },
     });
