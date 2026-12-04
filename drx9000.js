@@ -132,7 +132,7 @@
   // instead of cleanly scrolling away. Fading the section out just before
   // that point hides the stale overlap without it visibly popping out of
   // place (see main.js, where this same issue first showed up).
-  const PIN_TAIL_FADE_START = 0.985;
+  const PIN_TAIL_FADE_START = 0.85;
   function setPinTailFade(section, progress) {
     const t = progress <= PIN_TAIL_FADE_START
       ? 1

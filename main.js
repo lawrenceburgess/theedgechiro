@@ -162,7 +162,7 @@
   // enough — see the kneetrac/drx9000 sections for the same fix). Fading
   // the section out just before that point hides the stale overlap
   // without it visibly popping out of place.
-  const PIN_TAIL_FADE_START = 0.985;
+  const PIN_TAIL_FADE_START = 0.85;
   function setPinTailFade(section, progress) {
     const t = progress <= PIN_TAIL_FADE_START
       ? 1
