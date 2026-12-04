@@ -163,14 +163,29 @@
   // enough — see the kneetrac/drx9000 sections for the same fix). A
   // *gradual* fade here just turns that stale overlap into a translucent
   // veil over the next section's already fully-opaque content instead of
-  // hiding it — so this cuts the section out abruptly, comfortably before
-  // the next section's own reveal has had a chance to become noticeable
-  // (see updateDrReveal for that reveal), rather than easing it out.
-  const PIN_HIDE_AT = 0.92;
+  // hiding it — so this cuts the section out abruptly instead, right as
+  // DR_REVEAL_START below begins fading the next section's own content in
+  // from 0, so nothing is visible on either side at the handoff instant.
+  const PIN_HIDE_AT = 0.85;
   function setPinTailFade(section, progress) {
     const hidden = progress >= PIN_HIDE_AT;
     section.style.opacity = hidden ? "0" : "1";
     section.style.pointerEvents = hidden ? "none" : "";
+  }
+
+  // Dr. Dunlap's card fades in across this same pin's progress (not its own
+  // getBoundingClientRect — while the pin is active, scroll input advances
+  // pin progress rather than actually moving the card toward the viewport,
+  // so a position-based read stays frozen for a while then jumps once the
+  // pin releases and the card starts really moving, reading as a jump to
+  // mid-opacity followed by a slow crawl to 100%). Driving it off the same
+  // progress value that already smoothly reaches 1 right as the pin ends
+  // keeps the two in lockstep with no gap and no jump.
+  const DR_REVEAL_START = PIN_HIDE_AT;
+  function setDrReveal(progress) {
+    if (reducedMotion || !drCard) return;
+    const t = clamp01((progress - DR_REVEAL_START) / (1 - DR_REVEAL_START));
+    drCard.style.opacity = String(t);
   }
 
   function updateCopy(p) {
@@ -361,7 +376,6 @@
   }
 
   function setupDrParallax() {
-    updateDrReveal();
     if (reducedMotion || !drPhoto || !drPhotoFrame) return;
     const start = () => {
       layoutDrPhoto();
@@ -370,19 +384,6 @@
     };
     if (drPhoto.complete && drPhoto.naturalWidth) start();
     else drPhoto.addEventListener("load", start, { once: true });
-  }
-
-  // Fades the whole card in as it scrolls up into view, read live off its
-  // own position the same way updateDrParallax reads drPhotoFrame's — so
-  // this section's entrance is its own clean fade-in rather than riding on
-  // the pin above it staying opaque until the last moment (which just
-  // turned the pin's own stale post-pin overlap into a translucent veil
-  // over this card's already fully-opaque content; see setPinTailFade).
-  function updateDrReveal() {
-    if (reducedMotion || !drCard) return;
-    const rect = drCard.getBoundingClientRect();
-    const t = clamp01((window.innerHeight - rect.top) / (window.innerHeight * 0.6));
-    drCard.style.opacity = String(t);
   }
 
   function updateLoadingLabel() {
@@ -494,7 +495,7 @@
     lenis.on("scroll", () => {
       ScrollTrigger.update();
       updateDrParallax();
-      updateDrReveal();
+      setDrReveal(currentScrollProgress());
     });
     gsap.ticker.add((time) => lenis.raf(time * 1000));
     gsap.ticker.lagSmoothing(0);
@@ -517,6 +518,7 @@
         updateNav(self.progress);
         pinSection.classList.toggle("pin-active", self.isActive);
         setPinTailFade(pinSection, self.progress);
+        setDrReveal(self.progress);
       },
       onRefresh: (self) => {
         scrollTriggerInstance = self;
@@ -542,7 +544,7 @@
         updateNav(currentScrollProgress());
         layoutDrPhoto();
         updateDrParallax();
-        updateDrReveal();
+        setDrReveal(currentScrollProgress());
         ScrollTrigger.refresh();
       });
     });
