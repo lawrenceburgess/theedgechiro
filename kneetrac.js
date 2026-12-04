@@ -93,16 +93,16 @@
 
   // Once a pin's own scroll range is almost fully used up, GSAP's post-pin
   // transform can leave the section's box overlapping whatever comes next
-  // instead of cleanly scrolling away. Fading the section out just before
-  // that point hides the stale overlap without it visibly popping out of
-  // place (see main.js, where this same issue first showed up).
-  const PIN_TAIL_FADE_START = 0.85;
+  // instead of cleanly scrolling away. A *gradual* fade here just turns
+  // that stale overlap into a translucent veil over whatever's already
+  // fully rendered underneath, so this cuts the section out abruptly
+  // instead (see main.js, where this issue — and a proper per-section
+  // fade-in on the following content — first showed up).
+  const PIN_HIDE_AT = 0.92;
   function setPinTailFade(section, progress) {
-    const t = progress <= PIN_TAIL_FADE_START
-      ? 1
-      : Math.max(0, 1 - (progress - PIN_TAIL_FADE_START) / (1 - PIN_TAIL_FADE_START));
-    section.style.opacity = String(t);
-    section.style.pointerEvents = t > 0.5 ? "" : "none";
+    const hidden = progress >= PIN_HIDE_AT;
+    section.style.opacity = hidden ? "0" : "1";
+    section.style.pointerEvents = hidden ? "none" : "";
   }
 
   function renderAtProgress(p) {
