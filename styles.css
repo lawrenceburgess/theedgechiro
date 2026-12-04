@@ -271,24 +271,34 @@ html, body {
 .pin-section {
   position: relative;
   background: var(--bg);
-  /* ScrollTrigger pins this with a transform, not position:fixed, so it
-     never actually leaves normal flow — it just gets visually translated
-     to stay put. That means ordinary stacking rules apply: a positioned
-     sibling with z-index:auto (dr-section, .outro) paints in DOM order
-     same as unpositioned content, so z-index:1 here is enough to keep
-     any pin above those. But once a LATER .pin-section's own natural
-     (not-yet-pinned) box starts peeking into the same viewport near the
-     end of an earlier one's pinned scroll range, both have an explicit
-     z-index and DOM order breaks the tie — backwards, since the later
-     section hasn't activated yet. The per-ID overrides below counteract
-     that by ranking strictly in page order, so whichever section is
-     actually still mid-pin always wins regardless of DOM position. */
-  z-index: 1;
 }
 
-#pin-section { z-index: 4; }
-#drx-pin-section { z-index: 3; }
-#kneetrac-pin-section { z-index: 2; }
+/* ScrollTrigger pins with a transform, not position:fixed, so a pinned
+   section never actually leaves normal flow — it just gets visually
+   translated to stay put. Ordinary stacking then applies: a later,
+   not-yet-pinned section's own resting box can already be peeking into
+   the same viewport near the end of an earlier section's pinned scroll
+   range, and without a z-index, whichever is LATER in the DOM paints on
+   top — backwards, since the later one hasn't activated yet. Each pin
+   script toggles this class via ScrollTrigger's onUpdate (self.isActive)
+   for exactly as long as its own section is mid-pin, so only the section
+   actually in progress gets lifted above normal stacking order; once it
+   finishes, it drops back to z-index:auto and normal DOM order resumes. */
+.pin-section.pin-active {
+  z-index: 2;
+}
+
+/* Once a pin is fully scrolled past (self.progress >= 1, toggled by each
+   script's onUpdate), GSAP leaves its transform frozen at the pin's total
+   scroll distance rather than clearing it — which, depending on how that
+   distance compares to the actual height consumed by earlier content,
+   can leave the section's translated box still overlapping whatever
+   comes next instead of sitting flush below it. Hiding it outright once
+   finished sidesteps that regardless of the exact offset, without
+   touching layout (visibility, not display). */
+.pin-section.pin-done {
+  visibility: hidden;
+}
 
 .pin-stage {
   position: relative;

@@ -239,6 +239,8 @@
       onUpdate: (self) => {
         renderAtProgress(self.progress);
         updateCopy(self.progress);
+        pinSection.classList.toggle("pin-active", self.isActive);
+        pinSection.classList.toggle("pin-done", self.progress >= 0.999);
       },
       onRefresh: (self) => { scrollTriggerInstance = self; },
     });
