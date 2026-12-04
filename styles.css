@@ -16,9 +16,9 @@ html, body {
   overflow-x: hidden;
 }
 
-/* Follows the DRX9000 pin-section below — same trailing-dead-space fix as
-   dr-section, pulled up over the one screen of now-unpinned pin-stage height
-   that section leaves behind once its own scroll distance is used up. */
+/* Follows the Knee On Trac pin-section below — same trailing-dead-space fix
+   as dr-section, pulled up over the one screen of now-unpinned pin-stage
+   height that section leaves behind once its own scroll distance is used up. */
 .outro {
   min-height: 100svh;
   margin-top: -100svh;
@@ -271,7 +271,24 @@ html, body {
 .pin-section {
   position: relative;
   background: var(--bg);
+  /* ScrollTrigger pins this with a transform, not position:fixed, so it
+     never actually leaves normal flow — it just gets visually translated
+     to stay put. That means ordinary stacking rules apply: a positioned
+     sibling with z-index:auto (dr-section, .outro) paints in DOM order
+     same as unpositioned content, so z-index:1 here is enough to keep
+     any pin above those. But once a LATER .pin-section's own natural
+     (not-yet-pinned) box starts peeking into the same viewport near the
+     end of an earlier one's pinned scroll range, both have an explicit
+     z-index and DOM order breaks the tie — backwards, since the later
+     section hasn't activated yet. The per-ID overrides below counteract
+     that by ranking strictly in page order, so whichever section is
+     actually still mid-pin always wins regardless of DOM position. */
+  z-index: 1;
 }
+
+#pin-section { z-index: 4; }
+#drx-pin-section { z-index: 3; }
+#kneetrac-pin-section { z-index: 2; }
 
 .pin-stage {
   position: relative;
@@ -431,6 +448,12 @@ html, body {
 
 .drx-cta.ready {
   pointer-events: auto;
+}
+
+/* Follows the DRX9000 pin-section — same trailing-dead-space fix as
+   dr-section/.outro, since kneetrac-pin-section itself follows a pin. */
+#kneetrac-pin-section {
+  margin-top: -100svh;
 }
 
 .loading-indicator {
